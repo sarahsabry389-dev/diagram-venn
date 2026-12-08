@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagramme de Venn interactif</title>
+
+<style>
+:root {
+--blue: #2878B9;
+--teal: #159D91;
+--gold: #E5A33B;
+--purple: #8867B5;
+--dark: #203044;
+--muted: #64748b;
+--background: #F5F7FA;
+}
+
+• {
+box-sizing: border-box;
+}
+
+body {
+margin: 0;
+font-family: "Segoe UI", Arial, sans-serif;
+background: white;
+color: var(--dark);
+}
+
+.container {
+width: 100%;
+max-width: 1440px;
+min-height: 100vh;
+margin: auto;
+padding: 28px;
+}
+
+.header {
+margin-bottom: 20px;
+}
+
+.header h1 {
+font-size: 25px;
+margin: 0 0 7px;
+font-weight: 700;
+}
+
+.header p {
+color: var(--muted);
+font-size: 14px;
+margin: 0;
+}
+
+.layout {
+display: grid;
+grid-template-columns: minmax(0, 1.7fr) minmax(270px, 0.85fr);
+gap: 20px;
+align-items: stretch;
+}
+
+.diagram {
+background: var(--background);
+border: 1px solid #E1E6ED;
+border-radius: 14px;
+padding: 12px;
+display: flex;
+align-items: center;
+}
+
+svg {
+width: 100%;
+height: auto;
+display: block;
+}
+
+.circle {
+stroke-width: 2.5;
+transition: opacity .2s, stroke-width .2s;
+}
+
+.zone {
+fill: transparent;
+stroke: none;
+cursor: pointer;
+}
+
+.zone:focus {
+outline: none;
+}
+
+.panel {
+background: #F8FAFC;
+border: 1px solid #E1E6ED;
+border-radius: 14px;
+padding: 28px;
+display: flex;
+flex-direction: column;
+justify-content: center;
+min-height: 360px;
+}
+
+.eyebrow {
+color: var(--muted);
+font-size: 11px;
+font-weight: 700;
+letter-spacing: 1.5px;
+text-transform: uppercase;
+}
+
+.symbol {
+font-size: 30px;
+font-weight: 700;
+margin: 15px 0;
+color: var(--blue);
+}
+
+.panel h2 {
+font-size: 25px;
+line-height: 1.25;
+margin: 0 0 15px;
+}
+
+.panel p {
+color: #64748b;
+font-size: 15px;
+line-height: 1.7;
+margin: 0;
+}
+
+.tag {
+display: inline-block;
+background: #E8EEF5;
+color: #40546A;
+padding: 7px 12px;
+border-radius: 20px;
+font-size: 12px;
+margin-top: 22px;
+width: fit-content;
+}
+
+.legend {
+display: flex;
+flex-wrap: wrap;
+gap: 12px 24px;
+margin-top: 20px;
+}
+
+.legend button {
+background: none;
+border: 0;
+cursor: pointer;
+font-size: 13px;
+color: var(--dark);
+display: flex;
+align-items: center;
+gap: 8px;
+}
+
+.dot {
+width: 12px;
+height: 12px;
+border-radius: 50%;
+}
+
+.hint {
+font-size: 12px;
+color: var(--muted);
+margin-top: 18px;
+}
+
+@media(max-width: 750px) {
+.container { padding: 15px; }
+.layout { grid-template-columns: 1fr; }
+.panel { min-height: 220px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header class="header">
+<h1>Les quatre dimensions stratégiques</h1>
+<p>
+Explorez les intersections pour découvrir
+les synergies entre les quatre dimensions.
+</p>
+</header>
+
+<main class="layout">
+
+<section class="diagram">
+
+<svg id="venn" viewBox="0 0 480 440"
+role="group"
+aria-label="Diagramme de Venn interactif">
+
+<!-- Les quatre cercles -->
+
+<circle class="circle"
+cx="175" cy="170" r="112"
+fill="#2878B9" fill-opacity=".42"
+stroke="#2878B9"/>
+
+<circle class="circle"
+cx="295" cy="170" r="112"
+fill="#159D91" fill-opacity=".42"
+stroke="#159D91"/>
+
+<circle class="circle"
+cx="175" cy="290" r="112"
+fill="#E5A33B" fill-opacity=".42"
+stroke="#C88A25"/>
+
+<circle class="circle"
+cx="295" cy="290" r="112"
+fill="#8867B5" fill-opacity=".42"
+stroke="#8867B5"/>
+
+<!-- Noms des cercles -->
+
+<g fill="#203044"
+font-size="13"
+font-weight="700"
+text-anchor="middle"
+pointer-events="none">
+
+<text x="105" y="95">A</text>
+<text x="365" y="95">B</text>
+<text x="105" y="370">C</text>
+<text x="365" y="370">D</text>
+
+</g>
+
+<!-- Zones interactives -->
+<!-- Le JavaScript détecte les intersections -->
+
+<rect id="interaction"
+x="0" y="0"
+width="480" height="440"
+class="zone"/>
+
+</svg>
+
+</section>
+
+<!-- Panneau d'information -->
+
+<aside class="panel" aria-live="polite">
+
+<div class="eyebrow" id="kicker">
+EXPLORATION
+</div>
+
+<div class="symbol" id="symbol">✳</div>
+
+<h2 id="title">
+Explorez les intersections
+</h2>
+
+<p id="description">
+Déplacez votre souris sur les cercles
+et leurs croisements pour découvrir
+les titres et les descriptions.
+</p>
+
+<div class="tag" id="tag">
+15 zones interactives
+</div>
+
+</aside>
+
+</main>
+
+<!-- Légende -->
+
+<nav class="legend">
+
+<button onclick="selectZone('A')">
+<span class="dot" style="background:#2878B9"></span>
+A · Dimension 1
+</button>
+
+<button onclick="selectZone('B')">
+<span class="dot" style="background:#159D91"></span>
+B · Dimension 2
+</button>
+
+<button onclick="selectZone('C')">
+<span class="dot" style="background:#E5A33B"></span>
+C · Dimension 3
+</button>
+
+<button onclick="selectZone('D')">
+<span class="dot" style="background:#8867B5"></span>
+D · Dimension 4
+</button>
+
+</nav>
+
+<p class="hint">
+Survolez les zones ou cliquez sur les cercles.
+Sur écran tactile, touchez le diagramme.
+</p>
+
+</div>
+
+<script>
+
+// ===================================
+// 1. CONTENU DES 15 ZONES
+// ===================================
+
+const contents = {
+
+A: {
+title: "Vision stratégique",
+description: "Définir une direction commune et les ambitions à long terme."
+},
+
+B: {
+title: "Excellence opérationnelle",
+description: "Optimiser les processus, les ressources et la qualité d'exécution."
+},
+
+C: {
+title: "Capital humain",
+description: "Mobiliser les compétences, les talents et les équipes."
+},
+
+D: {
+title: "Innovation",
+description: "Développer de nouvelles approches, idées et solutions."
+},
+
+AB: {
+title: "Vision et exécution",
+description: "Transformer les ambitions en priorités et en plans d'action concrets."
+},
+
+AC: {
+title: "Leadership mobilisateur",
+description: "Aligner les équipes autour d'une ambition partagée."
+},
+
+AD: {
+title: "Stratégie innovante",
+description: "Orienter l'innovation vers les objectifs de développement."
+},
+
+BC: {
+title: "Performance collective",
+description: "Associer les compétences à des processus efficaces."
+},
+
+BD: {
+title: "Innovation opérationnelle",
+description: "Intégrer les nouvelles idées dans les pratiques quotidiennes."
+},
+
+CD: {
+title: "Créativité collaborative",
+description: "Faire émerger les idées grâce à la diversité des talents."
+},
+
+ABC: {
+title: "Transformation durable",
+description: "Combiner vision, efficacité et engagement des équipes."
+},
+
+ABD: {
+title: "Transformation innovante",
+description: "Faire évoluer les opérations en cohérence avec la stratégie."
+},
+
+ACD: {
+title: "Culture de transformation",
+description: "Réunir leadership, talents et innovation autour du changement."
+},
+
+BCD: {
+title: "Agilité collective",
+description: "Associer efficacité, créativité et compétences pour s'adapter."
+},
+
+ABCD: {
+title: "Création de valeur globale",
+description: "L'intersection des quatre dimensions crée une dynamique cohérente et durable."
+}
+
+};
+
+
+// ===================================
+// 2. COORDONNÉES DES CERCLES
+// ===================================
+
+const circles = [
+
+{ id: "A", x: 175, y: 170, r: 112 },
+{ id: "B", x: 295, y: 170, r: 112 },
+{ id: "C", x: 175, y: 290, r: 112 },
+{ id: "D", x: 295, y: 290, r: 112 }
+
+];
+
+
+// ===================================
+// 3. AFFICHAGE DU PANNEAU
+// ===================================
+
+function showZone(key) {
+
+const title = document.getElementById("title");
+const description = document.getElementById("description");
+const kicker = document.getElementById("kicker");
+const symbol = document.getElementById("symbol");
+const tag = document.getElementById("tag");
+
+if (!contents[key]) {
+
+title.textContent = "Explorez les intersections";
+
+description.textContent =
+"Déplacez votre souris sur les cercles et leurs croisements pour découvrir les titres et descriptions.";
+
+kicker.textContent = "EXPLORATION";
+symbol.textContent = "✳";
+tag.textContent = "15 zones interactives";
+
+return;
+
+}
+
+const item = contents[key];
+
+title.textContent = item.title;
+description.textContent = item.description;
+
+symbol.textContent = key.split("").join(" + ");
+
+if (key.length === 1) {
+kicker.textContent = "DIMENSION";
+}
+
+else if (key.length === 2) {
+kicker.textContent = "INTERSECTION · 2 DIMENSIONS";
+}
+
+else if (key.length === 3) {
+kicker.textContent = "INTERSECTION · 3 DIMENSIONS";
+}
+
+else {
+kicker.textContent = "INTERSECTION CENTRALE";
+}
+
+tag.textContent = key.split("").join(" + ");
+
+}
+
+
+// ===================================
+// 4. DÉTECTION DES INTERSECTIONS
+// ===================================
+
+const svg = document.getElementById("venn");
+const interaction = document.getElementById("interaction");
+
+function detectZone(event) {
+
+const point = svg.createSVGPoint();
+
+point.x = event.clientX;
+point.y = event.clientY;
+
+const position =
+point.matrixTransform(
+svg.getScreenCTM().inverse()
+);
+
+const key = circles
+.filter(circle => {
+
+const distance = Math.hypot(
+position.x - circle.x,
+position.y - circle.y
+);
+
+return distance <= circle.r;
+
+})
+.map(circle => circle.id)
+.join("");
+
+showZone(key);
+
+// Mise en évidence des cercles actifs
+
+document.querySelectorAll(".circle")
+.forEach((circle, index) => {
+
+const active =
+key.includes(circles[index].id);
+
+circle.style.opacity =
+active ? "0.95" : "0.72";
+
+circle.style.strokeWidth =
+active ? "4" : "2.5";
+
+});
+
+}
+
+
+// ===================================
+// 5. INTERACTIONS SOURIS
+// ===================================
+
+interaction.addEventListener(
+"pointermove",
+detectZone
+);
+
+interaction.addEventListener(
+"pointerleave",
+resetDiagram
+);
+
+interaction.addEventListener(
+"click",
+detectZone
+);
+
+
+// ===================================
+// 6. SÉLECTION PAR LA LÉGENDE
+// ===================================
+
+function selectZone(key) {
+showZone(key);
+}
+
+
+// ===================================
+// 7. RÉINITIALISATION
+// ===================================
+
+function resetDiagram() {
+
+showZone("");
+
+document.querySelectorAll(".circle")
+.forEach(circle => {
+
+circle.style.opacity = "1";
+circle.style.strokeWidth = "2.5";
+
+});
+
+}
+
+</script>
+
+</body>
+</html>
